@@ -6,7 +6,11 @@
 
 # --- 에이전트 / 도구 ---
 .claude/
+.claude.json
 .playwright-mcp/
+
+# --- .NET ---
+.dotnet/
 
 # --- ROS / Colcon ---
 .ros/
