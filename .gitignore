@@ -1,8 +1,9 @@
-# --- Cursor / VS Code (로컬·용량 큼) ---
+# --- Cursor / VS Code / Copilot (로컬·용량 큼) ---
 .cursor/
 .cursor-server/
 .vscode/
 *.code-workspace
+.copilot/
 
 # --- 에이전트 / 도구 ---
 .claude/
