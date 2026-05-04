@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VicPinky Web Teleop</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/roslib/build/roslib.min.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="title">
+          <div class="h1">VicPinky Web Teleop</div>
+          <div class="subtitle">Camera + keyboard + cmd_vel</div>
+        </div>
+        <div class="status">
+          <span class="pill pill-neutral" id="wsStatus">WS: disconnected</span>
+          <span class="pill pill-neutral" id="camStatus">CAM: —</span>
+          <button class="btn danger" id="estopBtn" title="Space also works">E-STOP</button>
+        </div>
+      </header>
+
+      <main class="dash" aria-label="Main layout">
+        <!-- Q1 (0,0): live camera -->
+        <section class="card card-camera" aria-labelledby="cam-title">
+          <div class="cardHead">
+            <div>
+              <h2 class="cardTitle" id="cam-title">Live camera</h2>
+              <p class="cardHint">MJPEG from this host</p>
+            </div>
+          </div>
+          <div class="videoWrap">
+            <img id="mjpegImg" class="mjpeg" src="/stream.mjpg" alt="camera stream" />
+            <div class="videoOverlay" id="videoOverlay" style="display: none"></div>
+          </div>
+        </section>
+
+        <!-- Q2 (0,1): connection -->
+        <section class="card card-conn" aria-labelledby="conn-title">
+          <div class="cardHead">
+            <div>
+              <h2 class="cardTitle" id="conn-title">Connection</h2>
+              <p class="cardHint">Rosbridge + stream path</p>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <label for="wsUrl">Robot WS URL</label>
+              <input id="wsUrl" spellcheck="false" placeholder="ws://ROBOT_IP:9090" />
+            </div>
+            <div class="row">
+              <label for="cmdVelTopic">cmd_vel topic</label>
+              <input id="cmdVelTopic" spellcheck="false" placeholder="/cmd_vel" />
+            </div>
+            <div class="row">
+              <label for="streamUrl">Camera stream URL</label>
+              <input id="streamUrl" spellcheck="false" placeholder="/stream.mjpg" />
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="connectBtn">Connect</button>
+              <button class="btn" type="button" id="saveBtn">Save</button>
+              <button class="btn" type="button" id="resetBtn">Reset</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Q3 (1,0): map -->
+        <section class="card card-reserved" aria-labelledby="res-title">
+          <div class="cardHead">
+            <div>
+              <h2 class="cardTitle" id="res-title">Map</h2>
+              <p class="cardHint">Robot position preview</p>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <label id="mapStatusText">MAP: waiting</label>
+            </div>
+            <div class="row">
+              <label id="poseStatusText">POSE: waiting</label>
+            </div>
+            <canvas id="mapCanvas" aria-label="Map preview canvas"></canvas>
+          </div>
+        </section>
+
+        <!-- Q4 (1,1): teleop parameters -->
+        <section class="card card-teleop" aria-labelledby="teleop-title">
+          <div class="cardHead">
+            <div>
+              <h2 class="cardTitle" id="teleop-title">Teleop</h2>
+              <p class="cardHint">Limits & key map</p>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="grid2">
+              <div class="row">
+                <label for="maxLinear">Max linear (m/s)</label>
+                <input id="maxLinear" type="number" step="0.01" min="0" />
+              </div>
+              <div class="row">
+                <label for="maxAngular">Max angular (rad/s)</label>
+                <input id="maxAngular" type="number" step="0.01" min="0" />
+              </div>
+            </div>
+            <div class="row rowFull">
+              <label for="pubHz">Publish rate (Hz)</label>
+              <input id="pubHz" type="number" step="1" min="1" max="50" />
+            </div>
+            <div class="gridKeys">
+              <div class="row">
+                <label for="keyForward">Forward</label>
+                <input class="key" id="keyForward" />
+              </div>
+              <div class="row">
+                <label for="keyBack">Back</label>
+                <input class="key" id="keyBack" />
+              </div>
+              <div class="row">
+                <label for="keyLeft">Left</label>
+                <input class="key" id="keyLeft" />
+              </div>
+              <div class="row">
+                <label for="keyRight">Right</label>
+                <input class="key" id="keyRight" />
+              </div>
+              <div class="row">
+                <label for="keyRotLeft">Rotate CCW</label>
+                <input class="key" id="keyRotLeft" />
+              </div>
+              <div class="row">
+                <label for="keyRotRight">Rotate CW</label>
+                <input class="key" id="keyRotRight" />
+              </div>
+            </div>
+            <div class="help">
+              <div><strong>Driving</strong>: hold keys; release to stop. Blur / tab change stops.</div>
+              <div><strong>E-stop</strong>: button or <code>Space</code>.</div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="driveModeBtn">주행모드 (DRIVE)</button>
+              <button class="btn" type="button" id="manualModeBtn">수동모드 (MANUAL)</button>
+            </div>
+            <div class="row rowFull">
+              <label id="driveModeText">MODE: DRIVE</label>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
