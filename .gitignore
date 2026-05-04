@@ -1,0 +1,55 @@
+# --- Cursor / VS Code (로컬·용량 큼) ---
+.cursor/
+.cursor-server/
+.vscode/
+*.code-workspace
+
+# --- 에이전트 / 도구 ---
+.claude/
+.playwright-mcp/
+
+# --- ROS / Colcon ---
+.ros/
+**/build/
+**/install/
+**/log/
+COLCON_IGNORE
+
+# --- Python ---
+**/__pycache__/
+*.py[cod]
+.pyrightconfig.json
+
+# --- 로그·잡파일 ---
+*.log
+log/
+log.css
+
+# --- 비밀 / 환경 ---
+.env
+.env.*
+!.env.example
+
+# --- 홈: 민감 정보·히스토리·대용량 캐시 (실수로 git add . 방지) ---
+.ssh/
+.gnupg/
+.pki/
+.bash_history
+.lesshst
+.wget-hsts
+.cache/
+.local/
+.config/*
+!.config/shell/
+!.config/shell/**
+.sudo_as_admin_successful
+.vscode-server/
+snap/
+
+# --- OS / 기타 ---
+.DS_Store
+.rmf_schedule_node.yaml
+*.mp4
+
+# --- 패키지별 (필요 시) ---
+vicpinky_ws/src/**/scripts/qr_codes/
