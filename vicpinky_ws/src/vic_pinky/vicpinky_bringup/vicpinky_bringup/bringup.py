@@ -8,6 +8,7 @@ import time
 from geometry_msgs.msg import Twist, TransformStamped
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import JointState
+from std_msgs.msg import String
 from tf2_ros import TransformBroadcaster
 from tf_transformations import quaternion_from_euler
 
@@ -19,6 +20,7 @@ from vicpinky_bringup.zlac_driver import ZLACDriver
 TWIST_SUB_TOPIC_NAME = "cmd_vel"
 ODOM_PUB_TOPIC_NAME = "odom"
 JOINT_PUB_TOPIC_NAME = "joint_states"
+DRIVE_MODE_TOPIC_NAME = "drive_mode"
 ODOM_FRAME_ID = "odom"
 ODOM_CHILD_FRAME_ID = "base_footprint"
 
@@ -46,6 +48,7 @@ class VicPinky(Node):
     def __init__(self):
         super().__init__('vic_pinky_bringup')
         self.is_initialized = False # 초기화 성공 여부 플래그
+        self.drive_mode = "DRIVE"
 
         self.get_logger().info('Initializing Vic Pinky Bringup Node...')
         
@@ -113,6 +116,7 @@ class VicPinky(Node):
         self.odom_pub = self.create_publisher(Odometry, ODOM_PUB_TOPIC_NAME, 10)
         self.joint_pub = self.create_publisher(JointState, JOINT_PUB_TOPIC_NAME, 10)
         self.twist_sub = self.create_subscription(Twist, TWIST_SUB_TOPIC_NAME, self.twist_callback, 10)
+        self.mode_sub = self.create_subscription(String, DRIVE_MODE_TOPIC_NAME, self.drive_mode_callback, 10)
         self.tf_broadcaster = TransformBroadcaster(self)
         self.timer = self.create_timer(1.0 / 30.0, self.update_and_publish) # 30Hz loop
 
@@ -125,8 +129,41 @@ class VicPinky(Node):
         self.is_initialized = True # 모든 초기화 성공
         self.get_logger().info('Vic Pinky Bringup has been started successfully.')
 
+    def drive_mode_callback(self, msg: String):
+        req_mode = str(msg.data).strip().upper()
+        if req_mode not in ("DRIVE", "MANUAL"):
+            self.get_logger().warn(f"Ignoring unknown drive mode: {msg.data}")
+            return
+        if req_mode == self.drive_mode:
+            return
+
+        if req_mode == "MANUAL":
+            ok = self.driver.set_double_rpm(0, 0)
+            if not ok:
+                self.get_logger().error("Failed to command zero RPM before MANUAL mode switch.")
+                return
+            if not self.driver.disable():
+                self.get_logger().error("Failed to disable motor torque for MANUAL mode.")
+                return
+            self.drive_mode = "MANUAL"
+            self.get_logger().info("Drive mode switched to MANUAL (torque OFF).")
+            return
+
+        # req_mode == "DRIVE"
+        if not self.driver.enable():
+            self.get_logger().error("Failed to enable motors for DRIVE mode.")
+            return
+        if not self.driver.set_vel_mode():
+            self.get_logger().error("Failed to set velocity mode after enabling motors.")
+            return
+        self.driver.set_double_rpm(0, 0)
+        self.drive_mode = "DRIVE"
+        self.get_logger().info("Drive mode switched to DRIVE (torque ON).")
+
     def twist_callback(self, msg: Twist):
         """Callback for receiving Twist messages."""
+        if self.drive_mode != "DRIVE":
+            return
         linear_x = msg.linear.x
         angular_z = msg.angular.z
 

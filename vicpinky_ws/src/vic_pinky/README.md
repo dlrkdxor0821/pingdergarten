@@ -7,18 +7,18 @@
 - ros2 jazzy
 ## 1. Vic Pinky ROS2 pkg clone
 ```
-mkdir -p ~/vicpinky_ws/src
-cd ~/vicpinky_ws/src
-git clone https://github.com/pinklab-art/vic_pinky.git -b v1.0.0
+mkdir -p ~/pinky_violet/src
+cd ~/pinky_violet/src
+git clone https://github.com/pinklab-art/pinky_violet.git
 ```
 ## 2. dependence 설치
 ```
-cd ~/vicpinky_ws
+cd ~/pinky_violet
 rosdep install --from-paths src --ignore-src -r -y
 ```
 ## 3. build
 ```
-cd ~/vicpinky_ws
+cd ~/pinky_violet
 colcon build
 ```
 
@@ -30,7 +30,7 @@ colcon build
 ```
 mkdir -p ~/vicpinky_ws/src
 cd ~/vicpinky_ws/src
-git clone https://github.com/pinklab-art/vic_pinky.git -b v1.0.0
+git clone https://github.com/pinklab-art/vic_pinky.git
 ````
 ## 2. 가제보 패키지 삭제
 ```
@@ -106,14 +106,10 @@ ros2 launch vicpinky_navigation nav2_view.launch.xml
 
 # 시뮬레이션
 ## Vic pinky gazebo 실행
-#### 가제보 실행 및 vicpinky 스폰
 ```
-ros2 launch vicpinky_bringup gazebo_bringup.launch.xml
+ros2 launch pinky_bringup gazebo_bringup.launch.xml
 ```
-#### (Optional) 멀티 vicpinky 스폰
-```
-ros2 launch vicpinky_bringup gazebo_multi_spwan.launch.xml namespace:=robot2 x:=12.0 y:=-16.0
-```
+
 ## Map building
 #### launch slam toolbox
 ```

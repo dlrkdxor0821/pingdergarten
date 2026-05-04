@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- rosbridge -->
+  <arg name="rosbridge_port" default="9090" />
+
+  <!-- web UI -->
+  <arg name="web_port" default="8080" />
+  <arg name="camera_device" default="/dev/video0" />
+  <arg name="camera_fps" default="15" />
+  <arg name="camera_width" default="640" />
+  <arg name="camera_height" default="480" />
+
+  <!-- bringup -->
+  <arg name="use_sim_time" default="False"/>
+
+  <!-- Start robot bringup (cmd_vel subscriber) -->
+  <include file="$(find-pkg-share vicpinky_bringup)/launch/bringup.launch.xml">
+    <arg name="use_sim_time" value="$(var use_sim_time)"/>
+  </include>
+
+  <!-- rosbridge websocket -->
+  <node pkg="rosbridge_server" exec="rosbridge_websocket" output="screen">
+    <param name="port" value="$(var rosbridge_port)"/>
+  </node>
+
+  <!-- static web server -->
+  <node pkg="vicpinky_web_teleop" exec="serve_www" output="screen"
+        args="--host 0.0.0.0 --port $(var web_port) --cam-device $(var camera_device) --cam-fps $(var camera_fps) --cam-width $(var camera_width) --cam-height $(var camera_height)"/>
+</launch>
+
