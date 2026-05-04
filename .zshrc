@@ -74,6 +74,14 @@ plugins=(git)
 
 source $ZSH/oh-my-zsh.sh
 
+# Prompt: robbyrussell-style + "(ID:N)" when ROS_DOMAIN_ID is set (e.g. after `jazzy`)
+setopt promptsubst
+ros_domain_prompt_info() {
+  [[ -n "${ROS_DOMAIN_ID:-}" ]] && print -nP "%F{magenta}(ID:${ROS_DOMAIN_ID})%f"
+}
+PROMPT="%(?:%{$fg_bold[green]%}%1{➜%} :%{$fg_bold[red]%}%1{➜%} ) %{$fg[cyan]%}%~%{$reset_color%}"
+PROMPT+=' $(ros_domain_prompt_info)$(git_prompt_info)'
+
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
@@ -102,3 +110,10 @@ source $ZSH/oh-my-zsh.sh
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
+
+# Type: jazzy — load ROS 2 Jazzy (zsh) and set discovery domain
+jazzy() {
+  source /opt/ros/jazzy/setup.zsh
+  export ROS_DOMAIN_ID=119
+  echo "jazzy ID=${ROS_DOMAIN_ID}"
+}
