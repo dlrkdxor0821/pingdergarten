@@ -35,6 +35,7 @@ log.css
 .gnupg/
 .pki/
 .bash_history
+.zsh_history
 .lesshst
 .wget-hsts
 .cache/
